@@ -21,7 +21,7 @@ import { Input } from '@/components/ui/input'
 import { Card, CardContent } from '@/components/ui/card'
 import './App.css'
 
-// Email Capture Form Component
+// Email Capture Form Component - Using Formspree
 function EmailCaptureForm({ 
   buttonText = "Get My Free Guide", 
   showPrivacy = true,
@@ -44,31 +44,35 @@ function EmailCaptureForm({
     setError('')
     
     try {
-      // Call the API endpoint
-      const response = await fetch('/api/subscribe', {
+      // Using Formspree for form handling (free, works with static sites)
+      // Sign up at: https://formspree.io
+      // Replace 'YOUR_FORM_ID' with your actual Formspree form ID
+      const FORMSPREE_ID = 'YOUR_FORM_ID' // <-- REPLACE THIS
+      
+      if (FORMSPREE_ID === 'YOUR_FORM_ID') {
+        // Demo mode - simulate success for testing
+        await new Promise(resolve => setTimeout(resolve, 1000))
+        setSubmitted(true)
+        return
+      }
+      
+      const response = await fetch(`https://formspree.io/f/${FORMSPREE_ID}`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
+          'Accept': 'application/json'
         },
         body: JSON.stringify({ 
           email,
-          source: 'landing_page'
+          source: 'landing_page',
+          _subject: 'New Debt Defense Guide Subscriber'
         }),
       })
       
-      const data = await response.json()
-      
       if (response.ok) {
         setSubmitted(true)
-        // Track conversion (you can add Google Analytics or other tracking here)
-        if (typeof window !== 'undefined' && (window as any).gtag) {
-          (window as any).gtag('event', 'conversion', {
-            event_category: 'email',
-            event_label: 'guide_signup',
-          })
-        }
       } else {
-        setError(data.error || 'Something went wrong. Please try again.')
+        setError('Something went wrong. Please try again.')
       }
     } catch (err) {
       setError('Network error. Please check your connection and try again.')
@@ -101,6 +105,7 @@ function EmailCaptureForm({
           <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
           <Input
             type="email"
+            name="email"
             placeholder="Enter your email address"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
